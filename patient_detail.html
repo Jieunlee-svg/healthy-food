@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>환자 상세 - Wellcheck Pharmacy</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
+  <script>
+    tailwindcss.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: { 
+              50: '#f0fdf4', 
+              100: '#dcfce7', 
+              200: '#bbf7d0', 
+              500: '#15803d', 
+              600: '#16a34a', 
+              700: '#14532d' 
+            },
+            cta: {
+              50: '#f0f9ff',
+              500: '#0369a1',
+              600: '#02507d'
+            },
+            medical: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              300: '#cbd5e1',
+              400: '#94a3b8',
+              700: '#334155',
+              800: '#1e293b',
+              900: '#0f172a'
+            }
+          },
+          fontFamily: {
+            sans: ['Noto Sans KR', 'sans-serif'],
+            display: ['Figtree', 'Noto Sans KR', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Noto Sans KR', sans-serif; -webkit-font-smoothing: antialiased; }
+    .font-display { font-family: 'Figtree', 'Noto Sans KR', sans-serif; }
+    .chat-scroll { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+    .chat-scroll::-webkit-scrollbar { width: 4px; }
+    .chat-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    
+    .glass-card { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.3); }
+    .supplement-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .supplement-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px -10px rgba(21, 128, 61, 0.2); }
+    
+    .pulse-green { animation: pulse 2s infinite; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
+      70% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+  </style>
+</head>
+<body class="bg-[#F0FDF4] h-screen flex flex-col overflow-hidden text-medical-900">
+
+  <!-- ═══════════ GNB (Global Navigation Bar) ═══════════ -->
+  <nav class="h-16 bg-white/80 backdrop-blur-md border-b border-medical-100 flex items-center justify-between px-8 shrink-0 z-40 sticky top-0">
+    <div class="flex items-center gap-10">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-primary-600 rounded-xl flex items-center justify-center shadow-lg shadow-primary-600/20">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+          </svg>
+        </div>
+        <span class="font-display font-bold text-medical-900 text-xl tracking-tight">Wellcheck</span>
+      </div>
+      <div class="flex items-center h-16 gap-1">
+        <a href="#" class="px-5 h-full flex items-center text-sm font-medium text-medical-400 hover:text-primary-600 transition-colors">Dashboard</a>
+        <div class="relative h-full flex items-center">
+          <a href="#" class="px-5 h-full flex items-center text-sm font-bold text-primary-600">Patients</a>
+          <div class="absolute bottom-0 left-0 w-full h-1 bg-primary-600 rounded-t-full"></div>
+        </div>
+        <a href="#" class="px-5 h-full flex items-center text-sm font-medium text-medical-400 hover:text-primary-600 transition-colors">Prescriptions</a>
+        <a href="#" class="px-5 h-full flex items-center text-sm font-medium text-medical-400 hover:text-primary-600 transition-colors">Inventory</a>
+      </div>
+    </div>
+    <div class="flex items-center gap-6">
+      <button class="relative p-2.5 rounded-xl hover:bg-medical-50 text-medical-400 transition-all active:scale-95">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+        </svg>
+        <span class="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></span>
+      </button>
+      <div class="flex items-center gap-3 pl-6 border-l border-medical-100">
+        <div class="text-right">
+          <p class="text-xs text-medical-400 leading-none mb-1">Pharmacist</p>
+          <p class="text-sm font-bold text-medical-900 leading-none">박지민 약사</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center shadow-md">
+          <span class="text-white text-sm font-bold">박</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══════════ 상단: 환자 정보 바 ═══════════ -->
+  <div class="bg-white border-b border-medical-100 px-8 py-5 shrink-0 shadow-sm relative z-30">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-6">
+        <button class="p-2.5 rounded-xl hover:bg-medical-50 text-medical-400 transition-all group">
+          <svg class="w-5 h-5 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <div class="flex items-center gap-5">
+          <div class="relative">
+            <div class="w-14 h-14 rounded-2xl bg-primary-100 flex items-center justify-center shadow-inner overflow-hidden">
+              <span class="text-primary-700 font-bold text-xl">김</span>
+            </div>
+            <div class="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 border-2 border-white rounded-full"></div>
+          </div>
+          <div>
+            <div class="flex items-center gap-3">
+              <h2 class="font-bold text-medical-900 text-2xl tracking-tight">김영수</h2>
+              <div class="h-4 w-[1px] bg-medical-200"></div>
+              <span class="text-medical-500 font-medium">58세 · 1967.03.15</span>
+              <span class="px-2 py-0.5 bg-medical-100 text-medical-700 text-xs font-bold rounded-md">MALE</span>
+            </div>
+            <div class="flex items-center gap-3 mt-1.5">
+              <div class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-medical-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                <span class="text-sm font-display text-medical-600">010-1234-5678</span>
+              </div>
+              <div class="flex items-center gap-2 ml-4">
+                <span class="px-2.5 py-1 bg-red-50 text-red-600 text-xs font-bold rounded-full border border-red-100 uppercase tracking-wider">Hypertension</span>
+                <span class="px-2.5 py-1 bg-amber-50 text-amber-600 text-xs font-bold rounded-full border border-amber-100">Chronic Headache</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <button class="px-5 py-2.5 text-sm text-medical-700 bg-medical-50 hover:bg-medical-100 rounded-xl font-bold transition-all border border-medical-100">Edit Profile</button>
+        <button class="px-5 py-2.5 text-sm text-white bg-cta-500 hover:bg-cta-600 rounded-xl font-bold transition-all shadow-lg shadow-cta-500/20 flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+          New Consultation
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ 메인 3단 레이아웃 ═══════════ -->
+  <div class="flex-1 flex overflow-hidden p-6 gap-6">
+
+    <!-- ── 좌측 패널: 처방전 리스트 ── -->
+    <aside class="w-72 glass-card rounded-3xl flex flex-col shrink-0 shadow-sm overflow-hidden">
+      <div class="p-6 border-b border-medical-100">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-bold text-medical-900 tracking-tight">Prescriptions</h3>
+          <span class="text-[11px] font-bold text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">12 TOTAL</span>
+        </div>
+        <div class="relative">
+          <input type="text" placeholder="Search prescriptions..." class="w-full text-sm bg-medical-50 border-none rounded-xl px-4 py-3 pl-11 focus:ring-2 focus:ring-primary-500 transition-all">
+          <svg class="w-5 h-5 text-medical-300 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+      </div>
+      <div class="flex-1 overflow-y-auto chat-scroll px-3 py-4 space-y-1">
+        <!-- 활성 처방전 -->
+        <div class="p-4 rounded-2xl bg-primary-50 border border-primary-100 cursor-pointer transition-all hover:shadow-md group">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-primary-700 uppercase tracking-widest">2026.05.06</span>
+            <span class="px-2 py-0.5 bg-primary-500 text-white text-[10px] font-black rounded-md uppercase tracking-tighter">TODAY</span>
+          </div>
+          <p class="text-sm font-bold text-medical-900 group-hover:text-primary-700 transition-colors">Norvasc, Tylenol</p>
+          <p class="text-xs text-medical-400 mt-1 flex items-center gap-1">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            Seoul Internal Medicine
+          </p>
+        </div>
+        
+        <div class="p-4 rounded-2xl hover:bg-medical-50 cursor-pointer transition-all border border-transparent group">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-medical-400 tracking-widest">2026.04.14</span>
+          </div>
+          <p class="text-sm font-bold text-medical-700 group-hover:text-medical-900 transition-colors">Norvasc, Tylenol</p>
+          <p class="text-xs text-medical-400 mt-1">Seoul Internal Medicine</p>
+        </div>
+
+        <div class="p-4 rounded-2xl hover:bg-medical-50 cursor-pointer transition-all border border-transparent group">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-medical-400 tracking-widest">2026.03.30</span>
+          </div>
+          <p class="text-sm font-bold text-medical-700 group-hover:text-medical-900 transition-colors">Norvasc</p>
+          <p class="text-xs text-medical-400 mt-1">Seoul Internal Medicine</p>
+        </div>
+        
+        <div class="p-4 rounded-2xl hover:bg-medical-50 cursor-pointer transition-all border border-transparent group">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-medical-400 tracking-widest">2026.03.02</span>
+          </div>
+          <p class="text-sm font-bold text-medical-700 group-hover:text-medical-900 transition-colors">Norvasc</p>
+          <p class="text-xs text-medical-400 mt-1">Seoul Internal Medicine</p>
+        </div>
+      </div>
+      
+      <div class="p-5 bg-primary-50/50 border-t border-medical-100">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-medical-400">Recommended Supplements</span>
+          <span class="text-xs font-bold text-primary-700">3 HISTORY</span>
+        </div>
+        <div class="w-full bg-medical-200 rounded-full h-1.5 overflow-hidden">
+          <div class="bg-primary-500 h-full w-1/4 rounded-full"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── 중앙: 통합 상담 채널 (채팅) ── -->
+    <main class="flex-1 flex flex-col min-w-0 glass-card rounded-3xl shadow-sm overflow-hidden">
+      <!-- 채팅 헤더 -->
+      <div class="h-16 border-b border-medical-100 flex items-center justify-between px-8 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-2.5 h-2.5 bg-green-500 rounded-full pulse-green"></div>
+          <h3 class="font-display font-bold text-medical-900 tracking-tight">Active Consultation</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button class="p-2.5 rounded-xl hover:bg-medical-50 text-medical-400 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </button>
+          <button class="p-2.5 rounded-xl hover:bg-medical-50 text-medical-400 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 채팅 메시지 영역 -->
+      <div class="flex-1 overflow-y-auto chat-scroll p-8 space-y-8 bg-medical-50/30">
+        <!-- 날짜 구분 -->
+        <div class="flex items-center gap-4 py-2">
+          <div class="h-[1px] flex-1 bg-medical-100"></div>
+          <span class="text-[11px] font-bold text-medical-300 uppercase tracking-widest">Tuesday, May 6, 2026</span>
+          <div class="h-[1px] flex-1 bg-medical-100"></div>
+        </div>
+
+        <!-- 약사 메시지 -->
+        <div class="flex justify-end">
+          <div class="max-w-md">
+            <div class="bg-primary-600 text-white rounded-3xl rounded-tr-md px-6 py-4 text-sm font-medium shadow-lg shadow-primary-600/10 leading-relaxed">
+              안녕하세요 김영수님! 오늘 처방받으신 내역 확인했습니다. 원활한 복용을 위해 복약 안내문과 몇 가지 추천 영양 정보를 보내드려요.
+            </div>
+            <p class="text-[10px] font-bold text-medical-300 text-right mt-2 uppercase tracking-tighter">10:23 AM · READ</p>
+          </div>
+        </div>
+
+        <!-- 복약 안내 카드 -->
+        <div class="flex justify-end">
+          <div class="max-w-lg w-full">
+            <div class="bg-white rounded-3xl rounded-tr-md border border-medical-100 overflow-hidden shadow-xl shadow-medical-900/5">
+              <div class="px-6 py-4 bg-cta-50 border-b border-cta-100 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="p-2 bg-white rounded-lg shadow-sm">
+                    <svg class="w-5 h-5 text-cta-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                  </div>
+                  <span class="text-sm font-bold text-cta-600 tracking-tight">Medication Guide</span>
+                </div>
+                <span class="text-[10px] font-black text-cta-400 tracking-tighter">PHARMCARE™ OFFICIAL</span>
+              </div>
+              <div class="p-6 space-y-4">
+                <div class="flex items-center gap-4 p-4 bg-medical-50 rounded-2xl border border-medical-100 transition-all hover:bg-white hover:shadow-md">
+                  <div class="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-2xl shadow-sm">💊</div>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-sm font-bold text-medical-900">Norvasc Tab. 5mg</p>
+                    <p class="text-[11px] text-medical-400 font-medium tracking-tight">Amlodipine Besylate</p>
+                  </div>
+                  <div class="text-right">
+                    <span class="px-3 py-1 bg-cta-50 text-cta-600 text-[10px] font-black rounded-full uppercase tracking-tighter">Once Daily</span>
+                    <p class="text-[10px] text-medical-400 mt-1">After Breakfast</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-4 p-4 bg-medical-50 rounded-2xl border border-medical-100 transition-all hover:bg-white hover:shadow-md">
+                  <div class="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-2xl shadow-sm">💊</div>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-sm font-bold text-medical-900">Tylenol Tab. 500mg</p>
+                    <p class="text-[11px] text-medical-400 font-medium tracking-tight">Acetaminophen</p>
+                  </div>
+                  <div class="text-right">
+                    <span class="px-3 py-1 bg-cta-50 text-cta-600 text-[10px] font-black rounded-full uppercase tracking-tighter">TID</span>
+                    <p class="text-[10px] text-medical-400 mt-1">PC 30min</p>
+                  </div>
+                </div>
+                <div class="p-4 bg-amber-50/50 rounded-2xl border border-amber-100 flex gap-3">
+                  <svg class="w-5 h-5 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                  <p class="text-xs text-amber-800 leading-relaxed font-medium">자몽주스는 약의 효능에 영향을 줄 수 있으니 가급적 피해주시고, 두통약은 속쓰림 예방을 위해 꼭 식후에 복용하세요.</p>
+                </div>
+              </div>
+            </div>
+            <p class="text-[10px] font-bold text-medical-300 text-right mt-2 uppercase tracking-tighter">10:24 AM · SENT ✓</p>
+          </div>
+        </div>
+
+        <!-- ═══════════ 건기식 추천 카드 ═══════════ -->
+        <div class="flex justify-end" id="supplement-card">
+          <div class="max-w-lg w-full">
+            <div class="bg-white rounded-3xl rounded-tr-md border-2 border-primary-500/30 overflow-hidden shadow-2xl shadow-primary-500/10">
+              <!-- 헤더 -->
+              <div class="px-6 py-5 bg-gradient-to-r from-primary-50 to-white border-b border-primary-100 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-primary-600 flex items-center justify-center text-xl shadow-lg shadow-primary-600/20">🌿</div>
+                  <div>
+                    <span class="text-xs font-black text-primary-700 uppercase tracking-widest">Personalized Recommendation</span>
+                    <p class="text-sm font-bold text-medical-900 leading-none mt-0.5">Nutritional Support for Prescription</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-1 bg-amber-100 text-amber-700 text-[9px] font-black rounded uppercase tracking-tighter">WAITING APPROVAL</span>
+                </div>
+              </div>
+
+              <!-- 본문 -->
+              <div class="p-6">
+                <p class="text-xs font-bold text-medical-400 uppercase tracking-widest mb-4">Recommended for your hypertension care</p>
+
+                <!-- 추천 그리드 -->
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                  <div class="supplement-card p-5 bg-white border border-medical-100 rounded-3xl cursor-pointer hover:border-primary-500 hover:shadow-xl group">
+                    <div class="flex items-center gap-3 mb-3">
+                      <div class="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">🏺</div>
+                      <span class="text-sm font-bold text-medical-900">CoQ10</span>
+                    </div>
+                    <p class="text-xs text-medical-400 mb-4 leading-relaxed line-clamp-2">혈압약 복용으로 인한 체내 코엔자임 수치 저하 보충 권장</p>
+                    <div class="flex items-center justify-between border-t border-medical-50 pt-3">
+                      <span class="text-[9px] px-2 py-1 bg-red-50 text-red-600 font-black rounded-md">BLOOD PRESSURE</span>
+                      <button class="text-[10px] font-bold text-primary-600 flex items-center gap-1 group-hover:gap-2 transition-all" onclick="showDetail('coq10')">Details <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5l7 7-7 7"/></svg></button>
+                    </div>
+                  </div>
+                  <div class="supplement-card p-5 bg-white border border-medical-100 rounded-3xl cursor-pointer hover:border-primary-500 hover:shadow-xl group">
+                    <div class="flex items-center gap-3 mb-3">
+                      <div class="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">🏺</div>
+                      <span class="text-sm font-bold text-medical-900">Magnesium</span>
+                    </div>
+                    <p class="text-xs text-medical-400 mb-4 leading-relaxed line-clamp-2">근육 이완 및 두통 완화, 심혈관 건강을 위한 필수 미네랄</p>
+                    <div class="flex items-center justify-between border-t border-medical-50 pt-3">
+                      <span class="text-[9px] px-2 py-1 bg-purple-50 text-purple-600 font-black rounded-md">HEADACHE RELIEF</span>
+                      <button class="text-[10px] font-bold text-primary-600 flex items-center gap-1 group-hover:gap-2 transition-all" onclick="showDetail('mg')">Details <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5l7 7-7 7"/></svg></button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 근거 -->
+                <div class="p-5 bg-primary-50 rounded-2xl border border-primary-100 mb-6 relative overflow-hidden group">
+                  <div class="absolute -right-4 -bottom-4 text-primary-200/30 group-hover:scale-110 transition-transform duration-700">
+                    <svg class="w-24 h-24" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                  </div>
+                  <div class="relative z-10">
+                    <div class="flex items-center gap-2 mb-2">
+                      <span class="text-lg">💡</span>
+                      <span class="text-[10px] font-black text-primary-700 uppercase tracking-widest">Medical Insight</span>
+                    </div>
+                    <p class="text-xs text-primary-800 leading-relaxed font-medium">
+                      노바스크와 같은 암로디핀 제제는 우리 몸의 중요한 항산화 성분인 CoQ10 수치를 낮출 수 있다는 임상 결과가 있습니다. 이를 보충해주면 약의 효과를 높이고 피로감을 예방할 수 있어 적극 추천드립니다.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- 버튼 -->
+                <div class="flex gap-4">
+                  <button onclick="sendToPatient()" class="btn-send flex-1 flex items-center justify-center gap-2 py-4 bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold rounded-2xl transition-all shadow-lg shadow-primary-600/20 active:scale-95">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    Confirm & Send to Patient
+                  </button>
+                  <button onclick="skipThis()" class="px-6 flex items-center justify-center bg-medical-50 hover:bg-medical-100 text-medical-600 text-sm font-bold rounded-2xl transition-all active:scale-95">
+                    Skip
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 mt-3 px-1">
+              <span class="text-[9px] font-bold text-medical-300 uppercase tracking-widest">AI Agent Analysis</span>
+              <div class="w-2 h-2 bg-amber-400 rounded-full shadow-[0_0_8px_rgba(251,191,36,0.5)]"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 입력 영역 -->
+      <div class="bg-white border-t border-medical-100 p-6 shrink-0 z-10">
+        <div class="flex items-end gap-4">
+          <button class="p-3.5 rounded-2xl bg-medical-50 hover:bg-medical-100 text-medical-400 transition-all">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+          </button>
+          <div class="flex-1 relative">
+            <textarea rows="1" placeholder="Type a message to consultation channel..." class="w-full resize-none bg-medical-50 border-none rounded-2xl px-6 py-4 text-sm font-medium focus:ring-2 focus:ring-primary-500 transition-all placeholder:text-medical-300"></textarea>
+          </div>
+          <button class="p-4 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white shadow-lg shadow-primary-600/20 transition-all active:scale-90">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ── 우측 패널: 약사 메모 ── -->
+    <aside class="w-80 flex flex-col shrink-0 gap-6">
+      <div class="flex-1 glass-card rounded-3xl flex flex-col shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-medical-100 flex items-center justify-between">
+          <h3 class="font-display font-bold text-medical-900 tracking-tight">Clinical Notes</h3>
+          <button class="p-2 rounded-lg hover:bg-medical-50 text-medical-400"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg></button>
+        </div>
+
+        <!-- 메모 목록 -->
+        <div class="flex-1 overflow-y-auto chat-scroll p-4 space-y-4">
+          <div class="p-5 bg-amber-50 rounded-3xl border border-amber-100 shadow-sm relative overflow-hidden group">
+            <div class="absolute top-0 right-0 p-2 opacity-30">📌</div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[10px] font-black text-amber-600 uppercase tracking-widest">Pinned Note</span>
+              <span class="text-[10px] font-bold text-medical-300">MAR 30</span>
+            </div>
+            <p class="text-xs text-medical-800 leading-relaxed font-medium">CoQ10 100mg 구매 이력 있음. 복용 후 피로감 개선 체감했다고 함. 재구매 의향 높음.</p>
+          </div>
+
+          <div class="p-5 bg-white border border-medical-100 rounded-3xl hover:shadow-md transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[10px] font-black text-medical-400 uppercase tracking-widest">Consultation</span>
+              <span class="text-[10px] font-bold text-medical-300">APR 28</span>
+            </div>
+            <p class="text-xs text-medical-700 leading-relaxed">혈압 잘 조절되고 있음. 부작용(발목부종) 없음. 복약 순응도 양호.</p>
+          </div>
+
+          <div class="p-5 bg-white border border-medical-100 rounded-3xl hover:shadow-md transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[10px] font-black text-medical-400 uppercase tracking-widest">Consultation</span>
+              <span class="text-[10px] font-bold text-medical-300">APR 14</span>
+            </div>
+            <p class="text-xs text-medical-700 leading-relaxed">최근 2주간 두통 빈도 증가 (주 2-3회). 스트레스 원인 추정. 타이레놀 추가됨. 마그네슘 권유 예정.</p>
+          </div>
+        </div>
+
+        <!-- 메모 입력 -->
+        <div class="p-6 border-t border-medical-100 bg-medical-50/50">
+          <textarea rows="3" placeholder="Write a clinical note..." class="w-full resize-none bg-white border-medical-100 rounded-2xl px-4 py-3 text-xs font-medium focus:ring-2 focus:ring-primary-500 transition-all placeholder:text-medical-300 shadow-inner"></textarea>
+          <button class="w-full mt-3 py-3 bg-medical-800 hover:bg-medical-900 text-white text-xs font-bold rounded-xl transition-all active:scale-95 shadow-lg shadow-medical-900/10">Save Note</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ═══════════ 상세보기 모달 ═══════════ -->
+  <div id="detail-modal" class="fixed inset-0 bg-medical-900/40 backdrop-blur-sm z-50 flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300">
+    <div class="bg-white rounded-[32px] w-full max-w-lg mx-4 overflow-hidden shadow-2xl transform scale-90 transition-all duration-300">
+      <div class="px-8 py-6 border-b border-medical-100 flex items-center justify-between">
+        <h3 id="modal-title" class="font-display font-bold text-medical-900 text-lg tracking-tight">Supplement Detail</h3>
+        <button onclick="closeModal()" class="p-2.5 rounded-xl hover:bg-medical-50 text-medical-300 transition-all">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="p-8"></div>
+    </div>
+  </div>
+
+  <script>
+    const supplements = {
+      coq10: {
+        title: 'Coenzyme Q10 (CoQ10)',
+        body: `
+          <div class="space-y-6">
+            <div class="flex items-center gap-5">
+              <div class="w-16 h-16 rounded-2xl bg-orange-50 flex items-center justify-center text-3xl shadow-inner">🏺</div>
+              <div>
+                <p class="text-sm font-black text-orange-600 uppercase tracking-widest">Essential Antioxidant</p>
+                <p class="text-xl font-bold text-medical-900">코엔자임Q10</p>
+              </div>
+            </div>
+            <div class="p-6 bg-medical-50 rounded-3xl space-y-3 border border-medical-100">
+              <p class="text-xs font-black text-medical-400 uppercase tracking-widest">Recommended Reasoning</p>
+              <ul class="text-sm text-medical-700 space-y-2 font-medium">
+                <li class="flex gap-2"><span>•</span> <span>CCB(칼슘채널차단제) 계열 약물은 미토콘드리아 CoQ10 합성을 저해할 수 있습니다.</span></li>
+                <li class="flex gap-2"><span>•</span> <span>CoQ10 보충은 피로감 감소 및 전반적인 심혈관 건강 증진에 도움을 줍니다.</span></li>
+                <li class="flex gap-2"><span>•</span> <span>강력한 항산화 작용으로 혈관 내피 기능 개선에 기여합니다.</span></li>
+              </ul>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="p-5 bg-cta-50 rounded-2xl border border-cta-100 shadow-sm">
+                <p class="text-[10px] font-black text-cta-400 uppercase tracking-widest mb-1">Dosage</p>
+                <p class="text-lg font-bold text-cta-700">100-200mg/day</p>
+              </div>
+              <div class="p-5 bg-primary-50 rounded-2xl border border-primary-100 shadow-sm">
+                <p class="text-[10px] font-black text-primary-400 uppercase tracking-widest mb-1">Timing</p>
+                <p class="text-lg font-bold text-primary-700">With Food</p>
+              </div>
+            </div>
+            <div class="p-5 bg-amber-50 rounded-2xl border border-amber-100">
+              <p class="text-xs text-amber-700 font-medium leading-relaxed"><span class="font-bold">⚠️ Pharmacist Tip:</span> 지용성 성분으로 지방이 포함된 식사 후에 드시는 것이 흡수율이 가장 높습니다.</p>
+            </div>
+          </div>
+        `
+      },
+      mg: {
+        title: 'Magnesium',
+        body: `
+          <div class="space-y-6">
+            <div class="flex items-center gap-5">
+              <div class="w-16 h-16 rounded-2xl bg-purple-50 flex items-center justify-center text-3xl shadow-inner">🏺</div>
+              <div>
+                <p class="text-sm font-black text-purple-600 uppercase tracking-widest">Nervous System Support</p>
+                <p class="text-xl font-bold text-medical-900">마그네슘</p>
+              </div>
+            </div>
+            <div class="p-6 bg-medical-50 rounded-3xl space-y-3 border border-medical-100">
+              <p class="text-xs font-black text-medical-400 uppercase tracking-widest">Recommended Reasoning</p>
+              <ul class="text-sm text-medical-700 space-y-2 font-medium">
+                <li class="flex gap-2"><span>•</span> <span>혈관 확장 및 근육 이완 작용으로 혈압 조절을 보조합니다.</span></li>
+                <li class="flex gap-2"><span>•</span> <span>긴장성 두통 및 스트레스 완화에 효과가 입증된 미네랄입니다.</span></li>
+                <li class="flex gap-2"><span>•</span> <span>신경계를 안정시켜 수면의 질을 개선하는 데 도움을 줍니다.</span></li>
+              </ul>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="p-5 bg-cta-50 rounded-2xl border border-cta-100 shadow-sm">
+                <p class="text-[10px] font-black text-cta-400 uppercase tracking-widest mb-1">Dosage</p>
+                <p class="text-lg font-bold text-cta-700">300-400mg/day</p>
+              </div>
+              <div class="p-5 bg-primary-50 rounded-2xl border border-primary-100 shadow-sm">
+                <p class="text-[10px] font-black text-primary-400 uppercase tracking-widest mb-1">Timing</p>
+                <p class="text-lg font-bold text-primary-700">Before Bed</p>
+              </div>
+            </div>
+            <div class="p-5 bg-amber-50 rounded-2xl border border-amber-100">
+              <p class="text-xs text-amber-700 font-medium leading-relaxed"><span class="font-bold">⚠️ Pharmacist Tip:</span> 고용량 복용 시 묽은 변이 나타날 수 있으니, 구연산이나 글리신산 형태를 추천드립니다.</p>
+            </div>
+          </div>
+        `
+      }
+    };
+
+    function showDetail(key) {
+      const data = supplements[key];
+      const modal = document.getElementById('detail-modal');
+      const modalContent = modal.querySelector('div');
+      
+      document.getElementById('modal-title').textContent = data.title;
+      document.getElementById('modal-body').innerHTML = data.body;
+      
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      modalContent.classList.remove('scale-90');
+      modalContent.classList.add('scale-100');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('detail-modal');
+      const modalContent = modal.querySelector('div');
+      
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      modalContent.classList.remove('scale-100');
+      modalContent.classList.add('scale-90');
+    }
+
+    function sendToPatient() {
+      const card = document.getElementById('supplement-card');
+      const btn = card.querySelector('.btn-send');
+      const originalContent = btn.innerHTML;
+      
+      btn.innerHTML = `<svg class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Processing...`;
+      btn.disabled = true;
+      
+      setTimeout(() => {
+        btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg> Successfully Sent`;
+        btn.classList.remove('bg-primary-600', 'hover:bg-primary-700');
+        btn.classList.add('bg-medical-900', 'cursor-default');
+        
+        const status = card.querySelector('.flex.items-center.justify-end');
+        status.innerHTML = `
+          <span class="text-[9px] font-bold text-primary-600 uppercase tracking-widest">Sent to Patient</span>
+          <div class="w-2 h-2 bg-primary-500 rounded-full"></div>
+        `;
+        
+        const badge = card.querySelector('.px-2.py-1.bg-amber-100');
+        badge.innerHTML = 'COMPLETED';
+        badge.classList.remove('bg-amber-100', 'text-amber-700');
+        badge.classList.add('bg-primary-100', 'text-primary-700');
+      }, 1500);
+    }
+
+    function skipThis() {
+      const card = document.getElementById('supplement-card');
+      card.style.transition = 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
+      card.style.opacity = '0';
+      card.style.transform = 'scale(0.95)';
+      setTimeout(() => {
+        card.style.display = 'none';
+      }, 500);
+    }
+
+    document.getElementById('detail-modal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+  </script>
+</body>
+</html>
+

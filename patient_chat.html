@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>엠서클 약국 - 환자 채팅</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwindcss.config = {
+      theme: {
+        extend: {
+          colors: {
+            chat: { bg: '#f0f2f5', card: '#ffffff', accent: '#4a9fd5', badge: '#d6eaf5' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700&display=swap');
+    * { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif; -webkit-font-smoothing: antialiased; }
+    body { background: #f0f2f5; }
+    .supplement-cta { transition: background-color 0.2s, transform 0.1s; }
+    .supplement-cta:active { transform: scale(0.97); }
+    .qty-btn { transition: background-color 0.15s; }
+    .qty-btn:active { background-color: #d1d5db; }
+    .tab-btn.active { color: #2d7a4f; border-bottom: 2px solid #2d7a4f; }
+    .page-hidden { display: none !important; }
+    .product-card { transition: transform 0.15s, box-shadow 0.15s; }
+    .product-card:active { transform: scale(0.97); }
+    .cat-chip.active { background-color: #2d7a4f; color: #fff; }
+  </style>
+</head>
+<body class="max-w-[430px] mx-auto h-screen flex flex-col bg-chat-bg relative overflow-hidden">
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- 페이지 1: 채팅 화면                          -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div id="page-chat" class="absolute inset-0 flex flex-col bg-chat-bg">
+
+    <!-- 상태바 -->
+    <div class="h-11 bg-white flex items-center justify-between px-6 shrink-0">
+      <span class="text-sm font-semibold text-black">10:53</span>
+      <div class="flex items-center gap-1.5">
+        <svg class="w-4 h-4 text-black" viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 00-6 0zm-4-4l2 2a7.074 7.074 0 0110 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <svg class="w-6 h-4 text-black" viewBox="0 0 28 16" fill="currentColor"><rect x="0" y="2" width="22" height="12" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="3" y="5" width="14" height="6" rx="1"/><path d="M24 6v4a2 2 0 000-4z"/></svg>
+      </div>
+    </div>
+
+    <!-- 헤더 -->
+    <div class="bg-white px-4 pb-3 pt-1 flex items-center shrink-0">
+      <button class="p-1 mr-2">
+        <svg class="w-6 h-6 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <h1 class="flex-1 text-center text-[17px] font-bold text-gray-900 -ml-8">엠서클 약국</h1>
+    </div>
+
+    <!-- 채팅 영역 -->
+    <div class="flex-1 overflow-y-auto px-4 pb-4">
+      <!-- 날짜 배지 -->
+      <div class="flex justify-center my-4">
+        <span class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#d6eaf5] text-[#4a7a9b] text-xs font-medium rounded-full">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          2026년 5월 6일 화요일
+        </span>
+      </div>
+
+      <!-- 복약 상담 안내 -->
+      <div class="mb-5">
+        <div class="flex items-center gap-2.5 mb-2">
+          <div class="w-10 h-10 rounded-full bg-[#f5d96e] flex items-center justify-center shrink-0">
+            <span class="text-lg">💊</span>
+          </div>
+          <span class="text-sm font-bold text-gray-800">엠서클 약국</span>
+        </div>
+        <div class="ml-[52px]">
+          <div class="bg-white rounded-2xl px-5 py-4 shadow-sm text-sm text-gray-800 leading-relaxed">
+            <p class="font-bold mb-3">[복약 상담 안내]</p>
+            <p class="mb-4">안녕하세요, 엠서클약국입니다. 처방받으신 약품을 안내드립니다.</p>
+            <p class="font-bold mb-2">[처방 약품]</p>
+            <p>1. 노바스크정 5mg (혈압강하제)</p>
+            <p class="mb-4">2. 타이레놀정 500mg (해열진통제)</p>
+            <p class="font-bold mb-2">[복약 방법]</p>
+            <p>노바스크정은 하루 1번, 아침 식후에 복약하세요.</p>
+            <p class="mb-4">타이레놀정은 하루 3번, 아침, 점심, 저녁 식후 30분에 복약하세요.</p>
+            <p class="text-gray-500">문의사항은 약국으로 연락주세요.</p>
+          </div>
+          <p class="text-[11px] text-gray-400 text-right mt-1.5 mr-1">09:00</p>
+        </div>
+      </div>
+
+      <!-- 건기식 추천 메시지 -->
+      <div class="mb-5">
+        <div class="flex items-center gap-2.5 mb-2">
+          <div class="w-10 h-10 rounded-full bg-[#f5d96e] flex items-center justify-center shrink-0">
+            <span class="text-lg">💊</span>
+          </div>
+          <span class="text-sm font-bold text-gray-800">엠서클 약국</span>
+        </div>
+        <div class="ml-[52px]">
+          <div class="bg-white rounded-2xl px-5 py-4 shadow-sm text-sm text-gray-800 leading-relaxed mb-2">
+            <p>김영수님, 현재 복용 중인 처방약에 도움이 되는 건강기능식품을 안내드립니다.</p>
+          </div>
+
+          <!-- 건기식 추천 카드 -->
+          <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100">
+            <div class="px-4 py-2.5 bg-[#f0f9f4] border-b border-[#e0f0e8] flex items-center gap-2">
+              <span class="text-sm">🌿</span>
+              <span class="text-xs font-bold text-[#2d7a4f]">약사님이 추천하는 건강기능식품</span>
+            </div>
+            <div class="p-4">
+              <div class="flex gap-3 mb-3">
+                <div class="w-16 h-16 rounded-xl bg-orange-50 flex items-center justify-center shrink-0">
+                  <span class="text-3xl">🏺</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="text-[15px] font-bold text-gray-900 mb-0.5">코엔자임Q10</p>
+                  <p class="text-xs text-gray-400 mb-2">Coenzyme Q10 · 100mg</p>
+                  <span class="inline-block px-2 py-0.5 bg-red-50 text-red-500 text-[11px] font-medium rounded">혈압 관리 보조</span>
+                </div>
+              </div>
+              <div class="p-3 bg-[#f8f9fa] rounded-xl mb-3">
+                <p class="text-xs font-semibold text-gray-700 mb-1.5">💡 추천 이유</p>
+                <p class="text-xs text-gray-600 leading-relaxed">노바스크(혈압약) 복용 시 체내 CoQ10이 감소할 수 있습니다. CoQ10을 보충하면 피로감 개선과 혈압 조절에 도움이 됩니다.</p>
+              </div>
+              <div class="flex gap-2 mb-3">
+                <div class="flex-1 p-2.5 bg-blue-50 rounded-lg text-center">
+                  <p class="text-[10px] text-blue-400 mb-0.5">권장 용량</p>
+                  <p class="text-xs font-bold text-blue-700">1일 1회 · 100mg</p>
+                </div>
+                <div class="flex-1 p-2.5 bg-green-50 rounded-lg text-center">
+                  <p class="text-[10px] text-green-400 mb-0.5">복용 시점</p>
+                  <p class="text-xs font-bold text-green-700">아침 식사와 함께</p>
+                </div>
+              </div>
+              <div class="p-2.5 bg-amber-50 rounded-lg border border-amber-100 mb-4">
+                <p class="text-[11px] text-amber-700 leading-relaxed">
+                  <span class="font-semibold">⚠️ 참고:</span> 현재 처방약과 상호작용 없음. 와파린 등 항응고제 복용 시 의사와 상담하세요.
+                </p>
+              </div>
+              <button onclick="goToShop()" class="supplement-cta w-full py-3 bg-[#2d7a4f] hover:bg-[#246841] text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/></svg>
+                구매하러 가기
+              </button>
+            </div>
+          </div>
+          <p class="text-[11px] text-gray-400 text-right mt-1.5 mr-1">09:01</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 하단 FAQ 바 -->
+    <div class="shrink-0 px-4 pb-4">
+      <button onclick="toggleFaq()" class="w-full py-3.5 bg-[#4a9fd5] hover:bg-[#3d8ec3] text-white rounded-2xl flex items-center justify-center gap-2 text-sm font-semibold shadow-lg transition-colors">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/><circle cx="12" cy="10" r="1.2"/><circle cx="8" cy="10" r="1.2"/><circle cx="16" cy="10" r="1.2"/></svg>
+        궁금한 점 FAQ
+        <svg id="faq-chevron" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+      </button>
+      <div id="faq-panel" class="hidden mt-2 bg-white rounded-2xl shadow-lg overflow-hidden">
+        <div class="p-4 space-y-2">
+          <button class="w-full text-left p-3 bg-gray-50 hover:bg-gray-100 rounded-xl text-sm text-gray-700 transition-colors">💊 약은 언제 복용하나요?</button>
+          <button class="w-full text-left p-3 bg-gray-50 hover:bg-gray-100 rounded-xl text-sm text-gray-700 transition-colors">⚠️ 부작용이 있으면 어떻게 하나요?</button>
+          <button class="w-full text-left p-3 bg-gray-50 hover:bg-gray-100 rounded-xl text-sm text-gray-700 transition-colors">🌿 건강기능식품은 약과 같이 먹어도 되나요?</button>
+          <button class="w-full text-left p-3 bg-gray-50 hover:bg-gray-100 rounded-xl text-sm text-gray-700 transition-colors">🕐 약국 영업시간이 어떻게 되나요?</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- 페이지 2: 쇼핑몰 홈                            -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div id="page-mall" class="page-hidden absolute inset-0 flex flex-col bg-white z-20">
+
+    <!-- 상태바 -->
+    <div class="h-11 bg-white flex items-center justify-between px-6 shrink-0">
+      <span class="text-sm font-semibold text-black">10:53</span>
+      <div class="flex items-center gap-1.5">
+        <svg class="w-4 h-4 text-black" viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 00-6 0zm-4-4l2 2a7.074 7.074 0 0110 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <svg class="w-6 h-4 text-black" viewBox="0 0 28 16" fill="currentColor"><rect x="0" y="2" width="22" height="12" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="3" y="5" width="14" height="6" rx="1"/><path d="M24 6v4a2 2 0 000-4z"/></svg>
+      </div>
+    </div>
+
+    <!-- 헤더 -->
+    <div class="bg-white px-4 pb-3 pt-1 flex items-center shrink-0">
+      <button onclick="goToChat()" class="p-1 mr-2">
+        <svg class="w-6 h-6 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <h1 class="flex-1 text-center text-[17px] font-bold text-gray-900">엠서클 건기식몰</h1>
+      <button class="p-1 relative">
+        <svg class="w-6 h-6 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/></svg>
+        <span id="cart-badge" class="hidden absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">0</span>
+      </button>
+    </div>
+
+    <!-- 검색 -->
+    <div class="px-4 pb-3 bg-white">
+      <div class="relative">
+        <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input type="text" placeholder="건강기능식품 검색" class="w-full pl-10 pr-4 py-2.5 bg-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-200">
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto">
+      <!-- 배너 -->
+      <div class="mx-4 mb-4 p-4 bg-gradient-to-r from-[#2d7a4f] to-[#3da06a] rounded-2xl text-white">
+        <p class="text-[11px] font-medium opacity-80 mb-1">엠서클 약국 추천</p>
+        <p class="text-base font-bold mb-0.5">나에게 맞는 건기식,<br>약사가 직접 골라드려요</p>
+        <p class="text-[11px] opacity-70 mt-2">처방약에 맞춘 1:1 맞춤 추천</p>
+      </div>
+
+      <!-- 카테고리 칩 -->
+      <div class="px-4 mb-4 flex gap-2 overflow-x-auto pb-1" style="scrollbar-width:none;-webkit-overflow-scrolling:touch;">
+        <button class="cat-chip active shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#2d7a4f] text-white">전체</button>
+        <button class="cat-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-600">혈압 관리</button>
+        <button class="cat-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-600">피로 개선</button>
+        <button class="cat-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-600">관절/뼈</button>
+        <button class="cat-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-600">장 건강</button>
+        <button class="cat-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-600">눈 건강</button>
+      </div>
+
+      <!-- 약사 추천 섹션 -->
+      <div class="px-4 mb-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-[15px] font-bold text-gray-900">🌿 김영수님 맞춤 추천</h2>
+          <span class="text-xs text-gray-400">처방 기반</span>
+        </div>
+
+        <!-- 추천 상품 카드 (가로 스크롤) -->
+        <div class="flex gap-3 overflow-x-auto pb-2" style="scrollbar-width:none;-webkit-overflow-scrolling:touch;">
+          <!-- 코엔자임 Q10 -->
+          <div onclick="goToDetail()" class="product-card shrink-0 w-40 bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm cursor-pointer">
+            <div class="relative bg-orange-50 p-4 flex items-center justify-center h-36">
+              <span class="text-5xl">🏺</span>
+              <span class="absolute top-2 left-2 px-1.5 py-0.5 bg-red-500 text-white text-[9px] font-bold rounded">추천</span>
+            </div>
+            <div class="p-3">
+              <p class="text-[10px] text-gray-400 mb-0.5">뉴트리코어</p>
+              <p class="text-xs font-bold text-gray-900 mb-1 leading-snug">코엔자임Q10 100mg</p>
+              <div class="flex items-center gap-1 mb-1.5">
+                <span class="text-yellow-400 text-[10px]">★★★★★</span>
+                <span class="text-[10px] text-gray-400">4.8</span>
+              </div>
+              <div class="flex items-end gap-1">
+                <span class="text-[11px] text-red-500 font-bold">15%</span>
+                <span class="text-sm font-extrabold text-gray-900">28,900원</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 마그네슘 -->
+          <div class="product-card shrink-0 w-40 bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm cursor-pointer">
+            <div class="relative bg-purple-50 p-4 flex items-center justify-center h-36">
+              <span class="text-5xl">💜</span>
+              <span class="absolute top-2 left-2 px-1.5 py-0.5 bg-red-500 text-white text-[9px] font-bold rounded">추천</span>
+            </div>
+            <div class="p-3">
+              <p class="text-[10px] text-gray-400 mb-0.5">솔가</p>
+              <p class="text-xs font-bold text-gray-900 mb-1 leading-snug">구연산 마그네슘 400mg</p>
+              <div class="flex items-center gap-1 mb-1.5">
+                <span class="text-yellow-400 text-[10px]">★★★★★</span>
+                <span class="text-[10px] text-gray-400">4.7</span>
+              </div>
+              <div class="flex items-end gap-1">
+                <span class="text-[11px] text-red-500 font-bold">10%</span>
+                <span class="text-sm font-extrabold text-gray-900">18,900원</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 오메가3 -->
+          <div class="product-card shrink-0 w-40 bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm cursor-pointer">
+            <div class="relative bg-blue-50 p-4 flex items-center justify-center h-36">
+              <span class="text-5xl">🐟</span>
+            </div>
+            <div class="p-3">
+              <p class="text-[10px] text-gray-400 mb-0.5">종근당</p>
+              <p class="text-xs font-bold text-gray-900 mb-1 leading-snug">알티지 오메가3 1200mg</p>
+              <div class="flex items-center gap-1 mb-1.5">
+                <span class="text-yellow-400 text-[10px]">★★★★☆</span>
+                <span class="text-[10px] text-gray-400">4.5</span>
+              </div>
+              <div class="flex items-end gap-1">
+                <span class="text-[11px] text-red-500 font-bold">20%</span>
+                <span class="text-sm font-extrabold text-gray-900">24,000원</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 인기 상품 그리드 -->
+      <div class="px-4 mb-6">
+        <h2 class="text-[15px] font-bold text-gray-900 mb-3">🔥 인기 상품</h2>
+        <div class="grid grid-cols-2 gap-3">
+          <!-- 유산균 -->
+          <div class="product-card bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm cursor-pointer">
+            <div class="bg-green-50 p-4 flex items-center justify-center h-28">
+              <span class="text-4xl">🦠</span>
+            </div>
+            <div class="p-3">
+              <p class="text-[10px] text-gray-400 mb-0.5">락토핏</p>
+              <p class="text-xs font-bold text-gray-900 mb-1 leading-snug">프로바이오틱스 골드</p>
+              <div class="flex items-center gap-1 mb-1">
+                <span class="text-yellow-400 text-[10px]">★★★★★</span>
+                <span class="text-[10px] text-gray-400">4.9</span>
+              </div>
+              <span class="text-sm font-extrabold text-gray-900">32,000원</span>
+            </div>
+          </div>
+
+          <!-- 비타민D -->
+          <div class="product-card bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm cursor-pointer">
+            <div class="bg-yellow-50 p-4 flex items-center justify-center h-28">
+              <span class="text-4xl">☀️</span>
+            </div>
+            <div class="p-3">
+              <p class="text-[10px] text-gray-400 mb-0.5">뉴트리코어</p>
+              <p class="text-xs font-bold text-gray-900 mb-1 leading-snug">비타민D3 2000IU</p>
+              <div class="flex items-center gap-1 mb-1">
+                <span class="text-yellow-400 text-[10px]">★★★★★</span>
+                <span class="text-[10px] text-gray-400">4.6</span>
+              </div>
+              <div class="flex items-end gap-1">
+                <span class="text-[11px] text-red-500 font-bold">25%</span>
+                <span class="text-sm font-extrabold text-gray-900">12,900원</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 루테인 -->
+          <div class="product-card bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm cursor-pointer">
+            <div class="bg-indigo-50 p-4 flex items-center justify-center h-28">
+              <span class="text-4xl">👁️</span>
+            </div>
+            <div class="p-3">
+              <p class="text-[10px] text-gray-400 mb-0.5">안국건강</p>
+              <p class="text-xs font-bold text-gray-900 mb-1 leading-snug">루테인 지아잔틴</p>
+              <div class="flex items-center gap-1 mb-1">
+                <span class="text-yellow-400 text-[10px]">★★★★☆</span>
+                <span class="text-[10px] text-gray-400">4.4</span>
+              </div>
+              <span class="text-sm font-extrabold text-gray-900">22,000원</span>
+            </div>
+          </div>
+
+          <!-- 글루코사민 -->
+          <div class="product-card bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm cursor-pointer">
+            <div class="bg-rose-50 p-4 flex items-center justify-center h-28">
+              <span class="text-4xl">🦴</span>
+            </div>
+            <div class="p-3">
+              <p class="text-[10px] text-gray-400 mb-0.5">관절팔팔</p>
+              <p class="text-xs font-bold text-gray-900 mb-1 leading-snug">MSM 글루코사민</p>
+              <div class="flex items-center gap-1 mb-1">
+                <span class="text-yellow-400 text-[10px]">★★★★★</span>
+                <span class="text-[10px] text-gray-400">4.7</span>
+              </div>
+              <div class="flex items-end gap-1">
+                <span class="text-[11px] text-red-500 font-bold">30%</span>
+                <span class="text-sm font-extrabold text-gray-900">19,900원</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 하단 탭바 -->
+    <div class="shrink-0 bg-white border-t border-gray-100 flex">
+      <button class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-[#2d7a4f]">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span class="text-[10px] font-semibold">홈</span>
+      </button>
+      <button class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-gray-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span class="text-[10px]">카테고리</span>
+      </button>
+      <button class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-gray-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <span class="text-[10px]">검색</span>
+      </button>
+      <button class="flex-1 py-2.5 flex flex-col items-center gap-0.5 text-gray-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        <span class="text-[10px]">마이</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!-- 페이지 3: 쇼핑몰 상품 상세                    -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div id="page-shop" class="page-hidden absolute inset-0 flex flex-col bg-white z-30">
+
+    <!-- 상태바 -->
+    <div class="h-11 bg-white flex items-center justify-between px-6 shrink-0">
+      <span class="text-sm font-semibold text-black">10:53</span>
+      <div class="flex items-center gap-1.5">
+        <svg class="w-4 h-4 text-black" viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 00-6 0zm-4-4l2 2a7.074 7.074 0 0110 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <svg class="w-6 h-4 text-black" viewBox="0 0 28 16" fill="currentColor"><rect x="0" y="2" width="22" height="12" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="3" y="5" width="14" height="6" rx="1"/><path d="M24 6v4a2 2 0 000-4z"/></svg>
+      </div>
+    </div>
+
+    <!-- 헤더 -->
+    <div class="bg-white px-4 pb-3 pt-1 flex items-center shrink-0 border-b border-gray-100">
+      <button onclick="goToMall()" class="p-1 mr-2">
+        <svg class="w-6 h-6 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <h1 class="flex-1 text-center text-[17px] font-bold text-gray-900 -ml-8">상품 상세</h1>
+    </div>
+
+    <!-- 스크롤 콘텐츠 -->
+    <div id="shop-scroll" class="flex-1 overflow-y-auto">
+
+      <!-- 제품 이미지 -->
+      <div class="relative bg-gradient-to-b from-orange-50 to-white px-6 py-10 flex items-center justify-center">
+        <div class="w-52 h-52 rounded-2xl bg-white shadow-lg flex items-center justify-center">
+          <span class="text-[100px]">🏺</span>
+        </div>
+        <span class="absolute top-4 left-4 px-2.5 py-1 bg-red-500 text-white text-[11px] font-bold rounded-lg shadow">약사 추천</span>
+        <!-- 이미지 인디케이터 -->
+        <div class="absolute bottom-4 flex gap-1.5">
+          <span class="w-5 h-1.5 bg-gray-800 rounded-full"></span>
+          <span class="w-1.5 h-1.5 bg-gray-300 rounded-full"></span>
+          <span class="w-1.5 h-1.5 bg-gray-300 rounded-full"></span>
+        </div>
+      </div>
+
+      <!-- 제품 정보 -->
+      <div class="px-5 pt-5 pb-3">
+        <p class="text-xs text-gray-400 mb-1">뉴트리코어</p>
+        <h2 class="text-xl font-bold text-gray-900 mb-1">코엔자임Q10 100mg</h2>
+        <p class="text-xs text-gray-400 mb-4">유비퀴놀 함유 · 60캡슐 (2개월분)</p>
+
+        <!-- 가격 -->
+        <div class="flex items-end gap-2.5 mb-4">
+          <span class="text-base text-red-500 font-bold">15%</span>
+          <span class="text-2xl font-extrabold text-gray-900">28,900원</span>
+          <span class="text-sm text-gray-300 line-through">34,000원</span>
+        </div>
+
+        <!-- 혜택 뱃지 -->
+        <div class="flex gap-2 mb-5">
+          <span class="px-2.5 py-1 bg-green-50 text-green-700 text-[11px] font-medium rounded-lg">무료배송</span>
+          <span class="px-2.5 py-1 bg-blue-50 text-blue-700 text-[11px] font-medium rounded-lg">약국 픽업 가능</span>
+          <span class="px-2.5 py-1 bg-purple-50 text-purple-700 text-[11px] font-medium rounded-lg">정품 보장</span>
+        </div>
+
+        <!-- 별점 요약 -->
+        <div class="flex items-center gap-2 pb-5 border-b border-gray-100">
+          <span class="text-yellow-400 text-sm">★★★★★</span>
+          <span class="text-sm font-bold text-gray-900">4.8</span>
+          <span class="text-xs text-gray-400">(128개 후기)</span>
+        </div>
+      </div>
+
+      <!-- 약사 한마디 -->
+      <div class="px-5 py-4">
+        <div class="p-4 bg-[#f0f9f4] rounded-2xl border border-[#e0f0e8]">
+          <div class="flex items-center gap-2.5 mb-2.5">
+            <div class="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center">
+              <span class="text-green-700 text-xs font-bold">박</span>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-[#2d7a4f]">박약사의 한마디</p>
+              <p class="text-[11px] text-green-600">엠서클약국 · 15년 경력</p>
+            </div>
+          </div>
+          <p class="text-sm text-gray-700 leading-relaxed">"노바스크 같은 혈압약을 드시면 체내 CoQ10이 줄어들 수 있어요. 꾸준히 보충해주시면 피로감 개선에 확실히 도움됩니다."</p>
+        </div>
+      </div>
+
+      <!-- 탭 -->
+      <div class="flex border-b border-gray-100 px-5 sticky top-0 bg-white z-10">
+        <button class="tab-btn active flex-1 py-3 text-sm font-semibold text-center border-b-2" onclick="switchTab(this, 'tab-info')">상품정보</button>
+        <button class="tab-btn flex-1 py-3 text-sm font-semibold text-center text-gray-400 border-b-2 border-transparent" onclick="switchTab(this, 'tab-review')">후기 (128)</button>
+        <button class="tab-btn flex-1 py-3 text-sm font-semibold text-center text-gray-400 border-b-2 border-transparent" onclick="switchTab(this, 'tab-detail')">상세정보</button>
+      </div>
+
+      <!-- 탭: 상품정보 -->
+      <div id="tab-info" class="px-5 py-5">
+        <h3 class="text-sm font-bold text-gray-900 mb-3">주요 기능</h3>
+        <div class="space-y-3 mb-6">
+          <div class="flex items-start gap-3 p-3.5 bg-gray-50 rounded-xl">
+            <span class="w-10 h-10 rounded-xl bg-orange-100 flex items-center justify-center text-lg shrink-0">⚡</span>
+            <div>
+              <p class="text-sm font-semibold text-gray-800">항산화 · 에너지 생성</p>
+              <p class="text-xs text-gray-500 mt-0.5">세포 에너지(ATP) 생성을 도와 피로감 감소</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 bg-gray-50 rounded-xl">
+            <span class="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center text-lg shrink-0">❤️</span>
+            <div>
+              <p class="text-sm font-semibold text-gray-800">혈압 조절 보조</p>
+              <p class="text-xs text-gray-500 mt-0.5">혈관 내피 기능 개선, 혈압 안정에 도움</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 bg-gray-50 rounded-xl">
+            <span class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-lg shrink-0">🛡️</span>
+            <div>
+              <p class="text-sm font-semibold text-gray-800">혈압약 복용자 필수 보충</p>
+              <p class="text-xs text-gray-500 mt-0.5">CCB 계열 약물에 의한 CoQ10 감소를 보충</p>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="text-sm font-bold text-gray-900 mb-3">복용 안내</h3>
+        <div class="flex gap-2.5 mb-6">
+          <div class="flex-1 p-3.5 bg-blue-50 rounded-xl text-center">
+            <p class="text-[11px] text-blue-400 mb-1">복용 방법</p>
+            <p class="text-sm font-bold text-blue-700">1일 1캡슐</p>
+          </div>
+          <div class="flex-1 p-3.5 bg-green-50 rounded-xl text-center">
+            <p class="text-[11px] text-green-400 mb-1">복용 시점</p>
+            <p class="text-sm font-bold text-green-700">아침 식후</p>
+          </div>
+          <div class="flex-1 p-3.5 bg-purple-50 rounded-xl text-center">
+            <p class="text-[11px] text-purple-400 mb-1">용량</p>
+            <p class="text-sm font-bold text-purple-700">100mg</p>
+          </div>
+        </div>
+
+        <div class="p-3.5 bg-amber-50 rounded-xl border border-amber-100">
+          <p class="text-xs text-amber-700 leading-relaxed">
+            <span class="font-semibold">⚠️ 주의사항</span><br>
+            · 와파린 등 항응고제 복용 시 의사와 상담 후 복용하세요.<br>
+            · 임산부 및 수유부는 전문가와 상담 후 섭취하세요.<br>
+            · 현재 처방약(노바스크, 타이레놀)과 상호작용 없음.
+          </p>
+        </div>
+      </div>
+
+      <!-- 탭: 후기 -->
+      <div id="tab-review" class="hidden px-5 py-5">
+        <!-- 후기 요약 -->
+        <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-xl mb-4">
+          <div class="text-center">
+            <p class="text-3xl font-extrabold text-gray-900">4.8</p>
+            <span class="text-yellow-400 text-sm">★★★★★</span>
+          </div>
+          <div class="flex-1 space-y-1.5">
+            <div class="flex items-center gap-2"><span class="text-[11px] text-gray-400 w-6">5점</span><div class="flex-1 h-2 bg-gray-200 rounded-full"><div class="h-2 bg-yellow-400 rounded-full" style="width:78%"></div></div></div>
+            <div class="flex items-center gap-2"><span class="text-[11px] text-gray-400 w-6">4점</span><div class="flex-1 h-2 bg-gray-200 rounded-full"><div class="h-2 bg-yellow-400 rounded-full" style="width:15%"></div></div></div>
+            <div class="flex items-center gap-2"><span class="text-[11px] text-gray-400 w-6">3점</span><div class="flex-1 h-2 bg-gray-200 rounded-full"><div class="h-2 bg-yellow-400 rounded-full" style="width:5%"></div></div></div>
+            <div class="flex items-center gap-2"><span class="text-[11px] text-gray-400 w-6">2점</span><div class="flex-1 h-2 bg-gray-200 rounded-full"><div class="h-2 bg-yellow-400 rounded-full" style="width:2%"></div></div></div>
+            <div class="flex items-center gap-2"><span class="text-[11px] text-gray-400 w-6">1점</span><div class="flex-1 h-2 bg-gray-200 rounded-full"><div class="h-2 bg-yellow-400 rounded-full" style="width:0%"></div></div></div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="p-3.5 border border-gray-100 rounded-xl">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-yellow-400 text-xs">★★★★★</span>
+                <span class="text-xs font-semibold text-gray-700">김*수</span>
+              </div>
+              <span class="text-[11px] text-gray-400">2026.04.20</span>
+            </div>
+            <p class="text-sm text-gray-600 leading-relaxed">약사님 추천으로 먹기 시작했는데 확실히 피로감이 줄었어요. 혈압약이랑 같이 먹어도 된다니 안심이고요.</p>
+          </div>
+          <div class="p-3.5 border border-gray-100 rounded-xl">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-yellow-400 text-xs">★★★★☆</span>
+                <span class="text-xs font-semibold text-gray-700">이*영</span>
+              </div>
+              <span class="text-[11px] text-gray-400">2026.04.15</span>
+            </div>
+            <p class="text-sm text-gray-600 leading-relaxed">캡슐 크기가 적당하고 냄새도 안 나서 먹기 편해요. 2개월째 복용 중인데 괜찮습니다.</p>
+          </div>
+          <div class="p-3.5 border border-gray-100 rounded-xl">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-yellow-400 text-xs">★★★★★</span>
+                <span class="text-xs font-semibold text-gray-700">박*진</span>
+              </div>
+              <span class="text-[11px] text-gray-400">2026.03.28</span>
+            </div>
+            <p class="text-sm text-gray-600 leading-relaxed">약국에서 직접 추천받으니 믿음이 가요. 배송도 빠르고 좋습니다!</p>
+          </div>
+          <div class="p-3.5 border border-gray-100 rounded-xl">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-yellow-400 text-xs">★★★★★</span>
+                <span class="text-xs font-semibold text-gray-700">최*호</span>
+              </div>
+              <span class="text-[11px] text-gray-400">2026.03.10</span>
+            </div>
+            <p class="text-sm text-gray-600 leading-relaxed">고혈압약 10년째 복용 중인데 이걸 같이 먹으니 확실히 컨디션이 나아졌습니다. 추천합니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 탭: 상세정보 -->
+      <div id="tab-detail" class="hidden px-5 py-5">
+        <table class="w-full text-sm">
+          <tbody class="divide-y divide-gray-100">
+            <tr><td class="py-3 text-gray-400 w-24">제품명</td><td class="py-3 text-gray-700 font-medium">뉴트리코어 코엔자임Q10</td></tr>
+            <tr><td class="py-3 text-gray-400">원재료</td><td class="py-3 text-gray-700">유비퀴놀(환원형 CoQ10) 100mg</td></tr>
+            <tr><td class="py-3 text-gray-400">내용량</td><td class="py-3 text-gray-700">60캡슐 (2개월분)</td></tr>
+            <tr><td class="py-3 text-gray-400">섭취방법</td><td class="py-3 text-gray-700">1일 1회, 1캡슐 식후 섭취</td></tr>
+            <tr><td class="py-3 text-gray-400">유통기한</td><td class="py-3 text-gray-700">2028.12.15</td></tr>
+            <tr><td class="py-3 text-gray-400">제조사</td><td class="py-3 text-gray-700">(주)뉴트리코어</td></tr>
+            <tr><td class="py-3 text-gray-400">인증</td><td class="py-3 text-gray-700">건강기능식품 GMP 인증</td></tr>
+            <tr><td class="py-3 text-gray-400">원산지</td><td class="py-3 text-gray-700">대한민국</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 하단 구매 바 -->
+    <div class="px-5 py-4 border-t border-gray-100 bg-white shrink-0">
+      <!-- 수량 -->
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-sm text-gray-500">수량</span>
+        <div class="flex items-center gap-3">
+          <button onclick="changeQty(-1)" class="qty-btn w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 text-lg font-bold">−</button>
+          <span id="qty" class="text-sm font-bold text-gray-900 w-5 text-center">1</span>
+          <button onclick="changeQty(1)" class="qty-btn w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 text-lg font-bold">+</button>
+        </div>
+      </div>
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-sm text-gray-500">총 금액</span>
+        <span id="total-price" class="text-xl font-extrabold text-gray-900">28,900원</span>
+      </div>
+      <div class="flex gap-2.5">
+        <button onclick="addToCart()" class="flex-1 py-3.5 border-2 border-[#2d7a4f] text-[#2d7a4f] text-sm font-bold rounded-xl flex items-center justify-center gap-1.5 hover:bg-green-50 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/></svg>
+          장바구니
+        </button>
+        <button onclick="buyNow()" class="flex-[1.5] py-3.5 bg-[#2d7a4f] hover:bg-[#246841] text-white text-sm font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors supplement-cta">
+          바로 구매
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 -->
+  <div id="toast" class="fixed bottom-28 left-1/2 -translate-x-1/2 z-[60] max-w-[380px] w-[calc(100%-2rem)] px-4 py-3 bg-gray-900 text-white text-sm rounded-xl shadow-lg flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none">
+    <svg class="w-5 h-5 text-green-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+    <span id="toast-msg"></span>
+  </div>
+
+  <script>
+    let qty = 1;
+    const unitPrice = 28900;
+
+    function showPage(id) {
+      ['page-chat','page-mall','page-shop'].forEach(p => document.getElementById(p).classList.add('page-hidden'));
+      document.getElementById(id).classList.remove('page-hidden');
+    }
+
+    // 채팅 → 쇼핑몰 홈
+    function goToShop() { showPage('page-mall'); }
+
+    // 쇼핑몰 홈 → 채팅
+    function goToChat() { showPage('page-chat'); }
+
+    // 쇼핑몰 홈 → 상품상세
+    function goToDetail() {
+      showPage('page-shop');
+      document.getElementById('shop-scroll').scrollTop = 0;
+    }
+
+    // 상품상세 → 쇼핑몰 홈
+    function goToMall() { showPage('page-mall'); }
+
+    // FAQ
+    function toggleFaq() {
+      const panel = document.getElementById('faq-panel');
+      const chevron = document.getElementById('faq-chevron');
+      panel.classList.toggle('hidden');
+      chevron.style.transform = panel.classList.contains('hidden') ? '' : 'rotate(180deg)';
+    }
+
+    // 수량
+    function changeQty(delta) {
+      qty = Math.max(1, Math.min(10, qty + delta));
+      document.getElementById('qty').textContent = qty;
+      document.getElementById('total-price').textContent = (unitPrice * qty).toLocaleString() + '원';
+    }
+
+    // 탭
+    function switchTab(btn, tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.classList.add('text-gray-400', 'border-transparent'); });
+      btn.classList.add('active');
+      btn.classList.remove('text-gray-400', 'border-transparent');
+      document.querySelectorAll('#tab-info, #tab-review, #tab-detail').forEach(t => t.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+    }
+
+    // 토스트
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.style.opacity = '1';
+      t.style.transform = 'translate(-50%, 0)';
+      t.style.pointerEvents = 'auto';
+      setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transform = 'translate(-50%, 1rem)';
+        t.style.pointerEvents = 'none';
+      }, 2500);
+    }
+
+    let cartCount = 0;
+    function addToCart() {
+      cartCount += qty;
+      const badge = document.getElementById('cart-badge');
+      badge.textContent = cartCount;
+      badge.classList.remove('hidden');
+      showToast('장바구니에 추가되었습니다');
+    }
+
+    function buyNow() {
+      showToast('주문 페이지로 이동합니다');
+    }
+
+    // 카테고리 칩
+    document.querySelectorAll('.cat-chip').forEach(chip => {
+      chip.addEventListener('click', function() {
+        document.querySelectorAll('.cat-chip').forEach(c => { c.classList.remove('active'); c.classList.add('bg-gray-100', 'text-gray-600'); c.classList.remove('bg-[#2d7a4f]', 'text-white'); });
+        this.classList.add('active');
+        this.classList.remove('bg-gray-100', 'text-gray-600');
+      });
+    });
+  </script>
+</body>
+</html>

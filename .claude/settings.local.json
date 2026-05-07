@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(start patient_chat.html)"
+    ]
+  }
+}
